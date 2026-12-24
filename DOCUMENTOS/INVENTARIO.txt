@@ -1,0 +1,4 @@
+NÚCLEO: CORE/app.py, CORE/personalidade.py, requirements.txt, DATABASE/akemi.sqlite3.
+MÓDULO SEPARADO: DESKTOP/akemi_desktop_assistida.py.
+CONFIGURAÇÃO: CONFIGURACAO/.env.example (sem segredos).
+AUXILIARES antigos (Protobuf, LaTeX, fontes e recursos MUI do Windows) não foram incorporados ao núcleo: são dependências/recursos de terceiros e só devem ser adicionados quando um recurso concreto exigir.

@@ -1,0 +1,9 @@
+streamlit>=1.40
+google-genai>=1.0
+requests>=2.31
+ddgs>=9.0
+flask>=3.0
+pyautogui>=0.9.54
+pillow>=10.0
+pyperclip>=1.9
+waitress>=3.0
