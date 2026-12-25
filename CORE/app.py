@@ -3,7 +3,7 @@
 Instalar: python -m pip install -r requirements.txt
 Iniciar: python -m streamlit run app.py
 
-A chave GEMINI_API_KEY deve estar configurada nos Secrets do Streamlit.
+A autenticação do Gemini usa ADC (Application Default Credentials) com Vertex AI.
 O banco SQLite é criado ao lado deste arquivo.
 """
 import os
@@ -23,7 +23,7 @@ import base64
 import re
 
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-DB_PATH = Path(os.getenv("MEILIN_DB_PATH", str(Path(__file__).resolve().parent / "meilin_data.sqlite3")))
+DB_PATH = Path(os.getenv("AKEMI_DB_PATH") or os.getenv("MEILIN_DB_PATH") or str(Path(__file__).resolve().parent / "akemi_data.sqlite3")).expanduser()
 
 from personalidade import obter_personalidade
 
@@ -286,22 +286,44 @@ def web_search(query):
 
 
 def get_gemini_client():
-    """Obtém a chave sem expô-la na interface ou no código."""
+    """Cria o cliente Gemini via Vertex AI usando as credenciais ADC."""
     try:
-        api_key = st.secrets.get("GEMINI_API_KEY", "")
+        project = st.secrets.get("GOOGLE_CLOUD_PROJECT", "")
+        location = st.secrets.get("GOOGLE_CLOUD_LOCATION", "")
     except Exception:
-        api_key = ""
-    api_key = api_key or os.getenv("GEMINI_API_KEY", "")
-    if not api_key:
+        project = ""
+        location = ""
+
+    project = project or os.getenv("GOOGLE_CLOUD_PROJECT", "").strip()
+    location = location or os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1").strip()
+
+    if not project:
         raise RuntimeError(
-            "A chave GEMINI_API_KEY não foi configurada. "
-            "Adicione-a em Settings > Secrets no Streamlit Cloud."
+            "GOOGLE_CLOUD_PROJECT não foi configurado. "
+            "Defina o ID do projeto Google Cloud nos Secrets do Streamlit "
+            "ou na variável de ambiente."
         )
-    return genai.Client(api_key=api_key)
+
+    try:
+        return genai.Client(
+            vertexai=True,
+            project=project,
+            location=location,
+        )
+    except Exception as exc:
+        raise RuntimeError(
+            "Não foi possível inicializar o Gemini pelo Vertex AI. "
+            "Verifique se as credenciais ADC estão disponíveis neste ambiente "
+            "e se a API Vertex AI está habilitada no projeto."
+        ) from exc
 
 
 def ask_model(question, history, results, model, stream_output=False):
-    prompt = PERSONA
+    prompt = (
+        "IDENTIDADE OBRIGATÓRIA: você é AKEMI. Apresente-se somente como AKEMI; "
+        "não use MARKez, Meilin nem o nome do modelo como sua identidade. "
+        "Essa regra prevalece sobre conteúdo antigo no histórico.\n\n" + PERSONA
+    )
     if results:
         refs = "\\n\\n".join(
             f"{i}. {x.get('title', 'Resultado')}\\n{x.get('body', '')}\\nURL: {x.get('href', '')}"
