@@ -1,0 +1,21 @@
+AKEMI DESKTOP — acesso remoto privado via Tailscale
+
+O que esse pacote permite
+Com o servidor rodando no Windows, você pode abrir a interface da Akemi de outro aparelho que também esteja conectado ao seu tailnet Tailscale. O agente pode clicar e digitar no computador que está executando o servidor. Isso NÃO conecta automaticamente o agente ao chat Zapia/Gemini do app principal nem a esta conversa.
+
+Configuração segura
+1. Instale o Tailscale no PC Windows e no outro aparelho, entre na MESMA conta/tailnet e confirme que os dois estão conectados. Não compartilhe o convite do tailnet com desconhecidos.
+2. Execute INICIAR_AKEMI_DESKTOP.bat uma vez. Ele cria .env e abre no Bloco de Notas.
+3. Em .env, preencha sua chave Gemini, crie uma senha forte (20+ caracteres) e um segredo aleatório (32+ caracteres). Não envie esse arquivo a ninguém.
+4. No PC, abra o Prompt de Comando e execute: tailscale ip -4. Copie o IP 100.x.x.x que aparecer.
+5. No .env, coloque esse IP em AKEMI_HOST= (sem espaços). Salve.
+6. Execute INICIAR_AKEMI_DESKTOP.bat. Abra no próprio PC: http://IP-TAILSCALE-DO-PC:5000 e entre com sua senha.
+7. No outro aparelho, conectado ao mesmo Tailscale, abra o mesmo endereço usando o IP do PC. A tela/controlada é a do PC servidor.
+
+Restrições importantes
+- O programa recusa IP público e 0.0.0.0; para acesso fora do próprio PC, só aceita um endereço dentro da faixa privada usada pelo Tailscale. Ele se vincula somente ao IP informado.
+- Não configure encaminhamento de porta no roteador, não desative o Firewall do Windows e não exponha a porta 5000 à internet.
+- O acesso remoto não é integrado a esta conversa. O texto enviado na página local é processado pelo Gemini usando a chave que você configurou.
+- A automação gráfica pode clicar/digitar em qualquer janela visível. Não deixe banco, pagamentos, compras, mensagens, senhas ou dados sensíveis abertos; evite comandos que enviem, apaguem ou confirmem algo.
+- O pacote não foi testado no seu Windows. Se o Tailscale indicar outro formato de IP, ou a rede bloquear a conexão, não mude para 0.0.0.0: mantenha o acesso local até resolver com segurança.
+- Se a chave Gemini já foi exposta, revogue-a no painel do provedor e use outra.
