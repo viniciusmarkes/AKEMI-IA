@@ -23,7 +23,7 @@ import json
 import base64
 import re
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 DB_PATH = Path(os.getenv("AKEMI_DB_PATH") or os.getenv("MEILIN_DB_PATH") or str(Path(__file__).resolve().parent / "akemi_data.sqlite3")).expanduser()
 
 from personalidade import obter_personalidade
@@ -610,7 +610,7 @@ elif page=='Lixeira':
 elif page=='Configurações':
     st.title('⚙️ Configurações')
     st.session_state.search_enabled=st.toggle('Pesquisar na internet durante as conversas',value=st.session_state.search_enabled)
-    st.session_state.model_name=st.text_input('Modelo Gemini',value=st.session_state.model_name,help='Modelo padrão: gemini-2.5-flash.')
+    st.session_state.model_name=st.text_input('Modelo Gemini',value=st.session_state.model_name,help='Modelo padrão: gemini-3.5-flash.')
     st.caption('As conversas e o estoque usam SQLite neste ambiente. No Streamlit Cloud, o armazenamento local pode ser reiniciado; para persistência permanente, será necessário um banco externo.')
     st.subheader('Casa inteligente · Home Assistant')
     st.caption('Opcional. A integração permite ligar/desligar luzes e interruptores, com confirmação antes de cada comando.')
